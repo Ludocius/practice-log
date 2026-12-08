@@ -3,7 +3,6 @@ import json
 import os
 import subprocess
 import urllib.request
-from datetime import datetime, timezone
 
 USER = "Ludocius"
 # History before this day is deliberately not imported.
@@ -30,28 +29,23 @@ def codewars_entries(log):
             for k in katas if k["completedAt"][:10] >= START_DAY and k["id"] not in log["codewars"]]
 
 
-def hackerrank_when(day, challenges):
-    # submission_histories only gives a day; use the challenge's time when known, never a future time.
-    if challenges:
-        return iso(challenges[0]["created_at"])
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return min(f"{day}T23:59:59Z", now)
+def hackerrank_challenges(since_day):
+    # submission_histories lags by a day or more; recent_challenges lists each solve within seconds.
+    url = f"https://www.hackerrank.com/rest/hackers/{USER}/recent_challenges?limit=20&response_version=v2"
+    challenges, cursor = [], ""
+    while True:
+        page = get_json(url + (f"&cursor={cursor}" if cursor else ""))
+        fresh = [c for c in page["models"] if c["created_at"][:10] >= since_day]
+        challenges += fresh
+        if page["last_page"] or len(fresh) < len(page["models"]):
+            return challenges
+        cursor = page["cursor"]
 
 
 def hackerrank_entries(log):
-    base = f"https://www.hackerrank.com/rest/hackers/{USER}"
-    history = get_json(f"{base}/submission_histories")
-    recent = get_json(f"{base}/recent_challenges?limit=20&response_version=v2")["models"]
-    entries = []
-    for day, count in sorted(history.items()):
-        if day < START_DAY:
-            continue
-        challenges = [c for c in recent if c["created_at"][:10] == day]
-        name = challenges[0]["name"] if challenges else "submission"
-        for number in range(log["hackerrank"].get(day, 0) + 1, int(count) + 1):
-            entries.append({"source": "hackerrank", "key": day, "number": number,
-                            "when": hackerrank_when(day, challenges), "message": f"hackerrank: {name}"})
-    return entries
+    return [{"source": "hackerrank", "key": c["ch_slug"], "when": iso(c["created_at"]),
+             "message": f"hackerrank: {c['name']}"}
+            for c in hackerrank_challenges(START_DAY) if c["ch_slug"] not in log["hackerrank"]]
 
 
 def noreply_email():
@@ -60,10 +54,7 @@ def noreply_email():
 
 
 def record(log, entry):
-    if entry["source"] == "codewars":
-        log["codewars"].append(entry["key"])
-    else:
-        log["hackerrank"][entry["key"]] = entry["number"]
+    log[entry["source"]].append(entry["key"])
 
 
 def commit(entry, email):
