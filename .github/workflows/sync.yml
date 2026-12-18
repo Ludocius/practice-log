@@ -2,7 +2,8 @@ name: sync practice
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    # GitHub delays or drops many scheduled runs; asking often shortens the gaps.
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.ref_name }} # the branch tip: a queued run must see what the previous one pushed
       - name: Commit new practice
         env:
           DESCRIPTION_TOKEN: ${{ secrets.DESCRIPTION_TOKEN }}
