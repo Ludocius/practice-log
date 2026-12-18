@@ -8,7 +8,7 @@ An hourly workflow runs `sync_practice.py`, which reads both sites' public data 
 has already committed in `log.json`. Practice before 2026-12-08 is not imported.
 
 <!-- stats:start -->
-Codewars and HackerRank practice mirrored as dated commits: 1 kata and 1 challenge solved since 2026-12-08.
+Codewars and HackerRank practice mirrored as dated commits: 2 katas and 1 challenge solved since 2026-12-08.
 <!-- stats:end -->
 
 The block above and the repository description are rebuilt from `log.json` on each sync. The
