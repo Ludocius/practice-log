@@ -13,7 +13,7 @@ there is new practice it runs this workflow and then the profile cards one, usin
 Its log is `%LOCALAPPDATA%\practice-log\trigger.log`.
 
 <!-- stats:start -->
-Codewars and HackerRank practice mirrored as dated commits: 2 katas and 1 challenge solved since 2026-12-08.
+Codewars and HackerRank practice mirrored as dated commits: 3 katas and 1 challenge solved since 2026-12-08.
 <!-- stats:end -->
 
 The block above and the repository description are rebuilt from `log.json` on each sync. The
